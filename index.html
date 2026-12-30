@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://graph.instagram.com https://www.googleapis.com; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<title>Розіграш</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Marck+Script&display=swap">
+<style>
+:root{--cream:#f6ece2;--paper:#fffaf4;--line:#e2d0bf;--cocoa:#3b261d;--soft:#7a5f50;--berry:#ab2f55;--berry-d:#8c2243;--pist:#56733f;--warn:#8a4b0f;
+--script:"Marck Script","Segoe Script",cursive;--text:"Golos Text","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--cream);color:var(--cocoa);font:16px/1.5 var(--text)}
+main{max-width:640px;margin:0 auto;padding:28px 16px 72px}
+h1{font:400 58px/1 var(--script);margin:0 0 6px;text-align:center}
+.sub{text-align:center;color:var(--soft);margin:0 0 24px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+h2{font-size:18px;line-height:1.3;margin:0 0 14px}
+label{display:block;font-weight:500;margin-bottom:6px}
+input[type=url],input[type=text],input[type=password],textarea{width:100%;min-height:48px;padding:11px 13px;border:1px solid #c9b09b;border-radius:11px;background:#fff;color:inherit;font:inherit}
+textarea{min-height:130px;resize:vertical}
+button{min-height:48px;padding:11px 18px;border:0;border-radius:11px;font:500 16px/1.25 var(--text);cursor:pointer;background:var(--berry);color:#fff}
+button:hover{background:var(--berry-d)}
+button:disabled{background:#d9c6b6;color:#6b5446;cursor:default}
+button.alt{background:transparent;color:var(--cocoa);border:1px solid #c9b09b}
+button.alt:hover{background:#f3e5d8}
+button.link{min-height:44px;padding:8px 0;background:none;color:var(--berry);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid #e39bb2;outline-offset:2px}
+.full{width:100%;margin-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 180px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0;padding-top:0}
+.set small,.note{display:block;color:var(--soft);font-size:14px;font-weight:400}
+.step{display:flex;align-items:center;flex:none}
+.step button{width:44px;min-height:44px;padding:0;font-size:22px;background:#f0e0d1;color:var(--cocoa)}
+.step button:hover{background:#e6d1be}
+.step output{width:44px;text-align:center;font-weight:700;font-size:19px}
+.set input[type=checkbox]{width:26px;height:26px;accent-color:var(--berry);flex:none;margin:0 9px}
+.set label{margin:0}
+.msg{margin:12px 0 0;padding:11px 13px;border-radius:11px;background:#f3e5d8}
+.msg.bad{background:#fbe3dc;color:#7c2414}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin:0 0 6px}
+.nums b{display:block;font-size:28px;line-height:1.2}
+.nums span{font-size:14px;color:var(--soft)}
+#prev{margin-top:14px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#fff}
+#prev p{margin:4px 0;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+select{min-height:48px;width:100%;padding:10px;border:1px solid #c9b09b;border-radius:11px;background:#fff;color:inherit;font:inherit}
+input[type=file]{width:100%;min-height:48px;padding:9px 0;font:inherit;color:inherit}
+.set>span{font-weight:500}.set.col{display:block}.set.col input,.set.col textarea,.set.col select{margin-top:8px}
+.marks{display:flex;gap:18px;flex-wrap:wrap}
+.marks label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:400}
+.marks input{width:22px;height:22px;accent-color:var(--pist)}
+#spare{margin:0 0 12px;overflow-wrap:anywhere}
+.code{font:13px/1.5 Consolas,ui-monospace,monospace;overflow-wrap:anywhere;color:var(--soft);margin:0 0 8px}
+details{margin-top:12px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--berry);text-decoration:underline;text-underline-offset:3px}
+details ol{margin:0;padding-left:22px}
+details li{margin-bottom:8px}
+#list{max-height:320px;overflow:auto;border-top:1px solid var(--line)}
+#list div{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+#list .out{color:var(--soft)}
+#list em{font-style:normal;color:var(--warn)}
+#roll{font:400 40px/1.25 var(--script);text-align:center;padding:26px 0;overflow-wrap:anywhere}
+#roll small{display:block;font:500 15px/1.4 var(--text);color:var(--soft)}
+.win{border:2px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;background:#fff}
+.win.first{border-color:var(--berry)}
+.win header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.win .pl{font-weight:700}
+.win a{font-size:22px;font-weight:700;color:var(--berry);overflow-wrap:anywhere}
+.win p{margin:6px 0 4px;overflow-wrap:anywhere}
+.demo{display:inline-block;background:#3b261d;color:#fff;border-radius:7px;padding:3px 9px;font-size:14px;font-weight:700}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media(max-width:420px){h1{font-size:50px}.nums b{font-size:24px}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+<h1>Розіграш</h1>
+<p class="sub">Встав посилання, обери переможця, доведи, що все чесно</p>
+
+<section id="sLink">
+  <h2>1. Допис або відео</h2>
+  <label for="url">Посилання з Instagram або YouTube</label>
+  <input id="url" type="url" inputmode="url" placeholder="https://www.instagram.com/p/…">
+  <button class="full" id="bLoad">Завантажити коментарі</button>
+  <p class="msg" id="mLoad" role="status" hidden></p>
+
+  <div id="kIg" class="msg" hidden>
+    <label for="key">Ключ доступу Instagram (потрібен один раз)</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false">
+    <button class="full" id="bKey">Підключити сторінку</button>
+    <details><summary>Де взяти ключ</summary>
+      <ol>
+        <li>В Instagram перемкни сторінку на професійний акаунт (це безкоштовно).</li>
+        <li>Відкрий <a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">developers.facebook.com/apps</a>, увійди й натисни Create App.</li>
+        <li>Додай до застосунку продукт Instagram і відкрий «API setup with Instagram login».</li>
+        <li>У пункті Generate access tokens додай свою сторінку й увійди в неї.</li>
+        <li>Натисни Generate token, скопіюй ключ і встав сюди.</li>
+      </ol></details>
+    <span class="note">Ключ зберігається лише в цьому браузері. Нікому його не надсилай.</span>
+  </div>
+  <div id="kYt" class="msg" hidden>
+    <label for="ykey">Ключ YouTube Data API (потрібен один раз)</label>
+    <input id="ykey" type="password" autocomplete="off" spellcheck="false">
+    <button class="full" id="bYkey">Зберегти ключ</button>
+    <details><summary>Де взяти ключ</summary>
+      <ol>
+        <li>Відкрий <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud, YouTube Data API v3</a> і натисни Enable.</li>
+        <li>У розділі Credentials натисни Create credentials, потім API key.</li>
+        <li>Скопіюй ключ і встав сюди.</li>
+      </ol></details>
+  </div>
+
+  <div id="prev" hidden><b id="pName"></b><p id="pText"></p><span class="note" id="pNum"></span></div>
+
+  <details id="dPaste">
+    <summary>Вставити коментарі списком (TikTok, Facebook та інші)</summary>
+    <label for="paste">Кожен коментар з нового рядка: нік, пробіл, текст</label>
+    <textarea id="paste" placeholder="olia_k @ira.m @tania_v&#10;Олена Коваль: беру участь!"></textarea>
+    <span class="note">Якщо в імені є пробіл, постав після нього двокрапку.</span>
+    <button class="full alt" id="bPaste">Взяти цей список</button>
+  </details>
+  <div class="row"><button class="link" id="bDemo">Спробувати на прикладі</button><button class="link" id="bOff" hidden>Забути ключі</button></div>
+</section>
+
+<section id="sRules" hidden>
+  <h2>2. Умови <span class="demo" data-demo hidden>ПРИКЛАД</span></h2>
+  <div class="nums"><div><b id="nAll">0</b><span>коментарів</span></div><div><b id="nOk">0</b><span>шансів</span></div><div><b id="nPpl">0</b><span>людей</span></div></div>
+  <p class="msg" id="mDiff" hidden></p>
+  <div style="height:14px"></div>
+  <div class="set"><span>Переможців</span><div class="step" data-k="places" data-min="1" data-max="20"></div></div>
+  <div class="set"><span>Запасних<small>обираються одразу, по черзі</small></span><div class="step" data-k="spare" data-min="0" data-max="20"></div></div>
+  <div class="set"><span>Відміток друзів<small>різних людей в одному коментарі, не менше</small></span><div class="step" data-k="tags" data-min="0" data-max="5"></div></div>
+  <div class="set"><label for="one">Одна людина – один шанс<small>вимкнено: кожен коментар – окремий шанс</small></label><input type="checkbox" id="one"></div>
+  <div class="set col"><label for="word">Слово, хештег або емодзі<small>кілька варіантів – через кому, досить одного</small></label><input type="text" id="word"></div>
+  <details><summary>Додаткові умови</summary>
+    <div class="set"><label for="host">Не враховувати автора допису</label><input type="checkbox" id="host"></div>
+    <div class="set"><label for="replies">Враховувати відповіді<small>коментарі під коментарями</small></label><input type="checkbox" id="replies"></div>
+    <div class="set col"><label for="skip">Кого ще не враховувати<small>ніки через пробіл</small></label><input type="text" id="skip" autocapitalize="none" spellcheck="false"></div>
+    <div class="set col"><label for="fol">Лише підписники<small>файл followers_1 з архіву «Завантажити свою інформацію» в Instagram</small></label><input type="file" id="fol" accept=".html,.json,.txt" multiple><p class="msg" id="mFol" hidden></p></div>
+    <div class="set col"><label for="rep">Хто зробив репост у сторіс<small>ніки через пробіл</small></label><textarea id="rep" style="min-height:80px" autocapitalize="none" spellcheck="false"></textarea>
+      <select id="repMode" aria-label="Що дає репост"><option value="bonus">Репост дає ще один шанс</option><option value="must">Без репосту участі не беруть</option></select></div>
+  </details>
+  <details><summary>Список учасників</summary><div id="list"></div></details>
+  <button class="full" id="bDraw">Обрати переможців</button>
+</section>
+
+<section id="sRes" hidden>
+  <h2>3. Переможці <span class="demo" data-demo hidden>ПРИКЛАД</span></h2>
+  <div id="roll" aria-live="polite" hidden></div>
+  <div id="wins"></div>
+  <div id="after" hidden>
+    <p id="spare" hidden></p>
+    <p class="note" id="info"></p>
+    <button class="full" id="bImg">Зберегти картинку для сторіс</button>
+    <div class="row" style="margin-top:12px"><button class="alt" id="bCsv">Список (CSV)</button><button class="alt" id="bProof">Доказ чесності</button></div>
+  </div>
+</section>
+
+<section>
+  <h2>Перевірити розіграш</h2>
+  <label for="chk">Файл «Доказ чесності»</label>
+  <input type="file" id="chk" accept=".json">
+  <p class="msg" id="mChk" role="status" hidden></p>
+  <details id="dHow" hidden><summary>Як це працює</summary>
+    <p class="note">Спершу фіксується список шансів і рахується його відбиток SHA-256. Потім браузер створює криптографічно випадкове зерно на 256 біт. Зерно перемішує список алгоритмом Фішера – Єтса. Той самий список і те саме зерно завжди дають тих самих переможців.</p></details>
+</section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id), IG = "https://graph.instagram.com/", YT = "https://www.googleapis.com/youtube/v3/";
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("rozihrash." + k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.removeItem("rozihrash." + k); if (v !== null) localStorage.setItem("rozihrash." + k, JSON.stringify(v)) } catch { } }
+};
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e };
+const DEF = { places: 3, spare: 3, tags: 2, one: false, host: true, replies: false, word: "", skip: "", rep: "", repMode: "bonus" };
+const rules = Object.assign({}, DEF, store.get("rules", {}));
+let post = null, busy = false, cur = null, fans = null;   // post = {net, name, text, link, all:[{u,t,r,h}], shown, likes, fans, demo}
+const nick = s => s.trim().replace(/^@/, "").toLowerCase();
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c;
+const cnt = (n, a, b, c) => n + " " + plural(n, a, b, c), comms = n => cnt(n, "коментар", "коментарі", "коментарів");
+const show = (id, text, bad) => { const m = $(id); m.hidden = !text; m.textContent = text || ""; m.classList.toggle("bad", !!bad) };
+const names = s => new Set(s.split(/[\s,;]+/).map(nick).filter(Boolean));
+
+/* ---------- Звідки беруться коментарі ---------- */
+class Oops extends Error { }
+async function ask(url, explain) {
+  let j; try { j = await (await fetch(url)).json() } catch { throw new Oops("Немає зв’язку. Перевір інтернет і спробуй ще раз.") }
+  if (j.error) throw new Oops(explain(j.error)); return j;
+}
+const igErr = e => e.code === 190 ? (store.set("key", null), "Ключ Instagram не діє. Створи новий і встав його нижче.")
+  : e.code === 10 || (e.code >= 200 && e.code < 300) ? "Ключу бракує дозволу на коментарі (instagram_business_manage_comments)."
+  : [4, 17, 32, 613].includes(e.code) ? "Instagram просить зачекати. Спробуй за годину." : "Instagram відповів помилкою: " + e.message;
+const ytErr = e => { const r = ((e.errors || [])[0] || {}).reason, d = JSON.stringify(e.details || ""); if (/API_KEY_INVALID/.test(d) || r === "keyInvalid") { store.set("ykey", null); return "Ключ YouTube не діє. Встав інший нижче." } return r === "commentsDisabled" ? "Під цим відео коментарі вимкнено." : r === "quotaExceeded" ? "Денний ліміт YouTube вичерпано. Спробуй завтра." : "YouTube відповів помилкою: " + e.message };
+const ig = url => ask(url, igErr), yt = (p, q) => ask(YT + p + "?" + new URLSearchParams({ ...q, key: store.get("ykey") }), ytErr);
+const link = (path, params, key) => IG + path + "?" + new URLSearchParams({ ...params, access_token: key });
+const igCode = u => (u.match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]+)/i) || [])[1];
+const ytCode = u => (u.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|live\/|embed\/|watch\?(?:[^#\s]*&)?v=))([\w-]{11})/i) || [])[1];
+
+async function connect(key) { const me = await ig(link("me", { fields: "user_id,username" }, key)); store.set("key", { key, name: me.username, date: Date.now() }) }
+async function prolong(k) {             // ключ живе 60 днів, тому раз на тиждень подовжуємо
+  if (Date.now() - k.date < 7 * 864e5) return k;
+  try { const j = await (await fetch(link("refresh_access_token", { grant_type: "ig_refresh_token" }, k.key))).json(); if (j.access_token) { k = { ...k, key: j.access_token, date: Date.now() }; store.set("key", k) } } catch { }
+  return k;
+}
+async function loadIg(c, tell) {
+  const k = await prolong(store.get("key")), me = await ig(link("me", { fields: "username,followers_count" }, k.key)); let m = null;
+  tell("Шукаю допис…");
+  for (let next = link("me/media", { fields: "id,shortcode,permalink,caption,comments_count,like_count", limit: 50 }, k.key); next && !m;) { const j = await ig(next); m = j.data.find(x => x.shortcode === c || igCode(x.permalink || "") === c); next = j.paging && j.paging.next }
+  if (!m) throw new Oops("Серед дописів @" + me.username + " такого немає. Instagram віддає коментарі лише до дописів підключеної сторінки. Інший допис можна вставити списком.");
+  const got = new Map(), add = (x, r) => got.has(x.id) || got.set(x.id, { u: x.username || "", t: x.text || "", r });
+  for (let next = link(m.id + "/comments", { fields: "id,username,text,timestamp,replies{id,username,text,timestamp}", limit: 50 }, k.key); next;) {
+    const j = await ig(next);
+    for (const x of j.data) { add(x, false); for (let q = x.replies; q;) { q.data.forEach(y => add(y, true)); q = q.paging && q.paging.next ? await ig(q.paging.next) : null } }
+    tell("Прочитано " + comms(got.size) + "…"); next = j.paging && j.paging.next;
+  }
+  return { net: "Instagram", name: me.username, text: m.caption || "", link: m.permalink, all: [...got.values()].reverse(), shown: m.comments_count, likes: m.like_count, fans: me.followers_count, demo: false };
+}
+async function loadYt(id, tell) {
+  tell("Шукаю відео…");
+  const v = (await yt("videos", { part: "snippet,statistics", id })).items[0]; if (!v) throw new Oops("Такого відео немає або воно закрите.");
+  const all = [], add = (s, r) => all.push({ u: (s.authorDisplayName || "").replace(/^@/, ""), t: s.textOriginal || s.textDisplay || "", r, h: s.authorChannelUrl, own: !!s.authorChannelId && s.authorChannelId.value === v.snippet.channelId });
+  let page = ""; do {
+    const j = await yt("commentThreads", { part: "snippet,replies", videoId: id, maxResults: 100, textFormat: "plainText", ...(page && { pageToken: page }) });
+    for (const x of j.items) {
+      add(x.snippet.topLevelComment.snippet, false); let q = (x.replies && x.replies.comments) || [];
+      if (x.snippet.totalReplyCount > q.length) { q = []; let p = ""; do { const z = await yt("comments", { part: "snippet", parentId: x.snippet.topLevelComment.id, maxResults: 100, textFormat: "plainText", ...(p && { pageToken: p }) }); q.push(...z.items); p = z.nextPageToken } while (p) }
+      q.forEach(y => add(y.snippet, true));
+    }
+    tell("Прочитано " + comms(all.length) + "…"); page = j.nextPageToken;
+  } while (page);
+  return { net: "YouTube", name: v.snippet.channelTitle, text: v.snippet.title, link: "https://youtu.be/" + id, all: all.reverse(), shown: +v.statistics.commentCount || null, likes: +v.statistics.likeCount || null, demo: false };
+}
+
+/* ---------- Умови ---------- */
+const isHost = c => c.own || nick(c.u) === nick(post.name || "");
+const tagsOf = c => { const re = post.net === "YouTube" ? /@[\p{L}\p{N}_.\-·]+/gu : /@[\w.]+/g; return new Set((c.t.match(re) || []).map(s => s.slice(1).replace(/[.\-]+$/, "").toLowerCase()).filter(s => s && s !== nick(c.u) && s !== nick(post.name || ""))) };
+const hasWord = (t, w) => w.startsWith("#") && w.length > 1 ? new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}_])", "iu").test(t) : t.toLowerCase().includes(w.toLowerCase());
+function judge() {
+  const skip = names(rules.skip), rep = names(rules.rep), words = rules.word.split(",").map(s => s.trim()).filter(Boolean), seen = new Set();
+  return post.all.filter(c => rules.replies || !c.r).map((c, i) => {
+    const u = nick(c.u); let why = "";
+    if (!u) why = "нік не видно";
+    else if (rules.host && isHost(c)) why = "автор допису";
+    else if (skip.has(u)) why = "виключено";
+    else if (rules.tags && tagsOf(c).size < rules.tags) why = "мало відміток";
+    else if (words.length && !words.some(w => hasWord(c.t, w))) why = "немає потрібного слова";
+    else if (fans && !fans.has(u)) why = "немає серед підписників";
+    else if (rules.repMode === "must" && rep.size && !rep.has(u)) why = "немає репосту";
+    else if (rules.one && seen.has(u)) why = "уже є в списку";
+    if (!why) seen.add(u);
+    return { u: c.u, t: c.t, h: c.h, n: i + 1, why };
+  });
+}
+function chances(rows) {                // кожен допущений коментар – шанс; репост може дати ще один
+  const ok = rows.filter(e => !e.why); if (rules.repMode !== "bonus") return ok;
+  const rep = names(rules.rep), first = new Map(); for (const e of ok) if (!first.has(nick(e.u))) first.set(nick(e.u), e);
+  return ok.concat([...first].filter(([u]) => rep.has(u)).map(([, e]) => ({ ...e, bonus: true })));
+}
+
+/* ---------- Чесний випадковий вибір ---------- */
+const K256 = [], H256 = []; { const f = x => (x - Math.floor(x)) * 2 ** 32 | 0; for (let n = 2; K256.length < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break } if (p) { if (H256.length < 8) H256.push(f(n ** .5)); K256.push(f(Math.cbrt(n))) } } }
+function sha(text) {                    // SHA-256, повертає вісім 32-бітних чисел
+  const b = new TextEncoder().encode(text), L = b.length, m = new Uint8Array((L + 72 >> 6) << 6), dv = new DataView(m.buffer), h = Int32Array.from(H256), w = new Int32Array(64), r = (x, n) => x >>> n | x << 32 - n;
+  m.set(b); m[L] = 128; dv.setUint32(m.length - 8, Math.floor(L / 2 ** 29)); dv.setUint32(m.length - 4, L << 3);
+  for (let o = 0; o < m.length; o += 64) {
+    for (let i = 0; i < 64; i++) w[i] = i < 16 ? dv.getInt32(o + i * 4) : (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ w[i - 2] >>> 10) + w[i - 7] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ w[i - 15] >>> 3) + w[i - 16];
+    let [A, B, C, D, E, F, G, H] = h;
+    for (let i = 0; i < 64; i++) { const x = H + (r(E, 6) ^ r(E, 11) ^ r(E, 25)) + (E & F ^ ~E & G) + K256[i] + w[i] | 0, y = (r(A, 2) ^ r(A, 13) ^ r(A, 22)) + (A & B ^ A & C ^ B & C) | 0; H = G; G = F; F = E; E = D + x | 0; D = C; C = B; B = A; A = x + y | 0 }
+    [A, B, C, D, E, F, G, H].forEach((v, i) => h[i] += v);
+  }
+  return Uint32Array.from(h);
+}
+const hex = a => [...a].map(x => x.toString(16).padStart(8, "0")).join("");
+const print = list => hex(sha(list.map(e => e.n + "\t" + nick(e.u) + (e.bonus ? "\t+" : "")).join("\n")));
+const newSeed = () => hex(crypto.getRandomValues(new Uint32Array(8)));       // 256 біт від криптографічного генератора
+function order(list, seed) {            // Фішер – Єтс, числа беремо з SHA-256(зерно:лічильник) без перекосу
+  let k = 0, buf = [], i0 = 0; const next = () => { if (i0 === buf.length) { buf = sha(seed + ":" + k++); i0 = 0 } return buf[i0++] };
+  const below = n => { const top = Math.floor(2 ** 32 / n) * n; let x; do x = next(); while (x >= top); return x % n };
+  const p = list.slice(); for (let i = p.length - 1; i > 0; i--) { const j = below(i + 1);[p[i], p[j]] = [p[j], p[i]] }
+  const seen = new Set(); return p.filter(e => { const u = nick(e.u); return !seen.has(u) && seen.add(u) });
+}
+
+/* ---------- Екран ---------- */
+function render() {
+  if (!post) return []; const rows = judge(), ch = chances(rows), ppl = new Set(ch.map(e => nick(e.u))).size;
+  $("nAll").textContent = rows.length; $("nOk").textContent = ch.length; $("nPpl").textContent = ppl;
+  $("list").replaceChildren(...rows.map(e => el("div", { className: e.why ? "out" : "" }, `№${e.n} `, el("b", { textContent: e.u ? "@" + e.u : "–" }), " " + e.t + " ", e.why ? el("em", { textContent: "· " + e.why }) : "")));
+  $("bDraw").disabled = busy || ppl < rules.places; if (!$("bDraw").dataset.sure) $("bDraw").textContent = ppl < rules.places ? "Замало учасників" : rules.places > 1 ? "Обрати переможців" : "Обрати переможця";
+  document.querySelectorAll(".step").forEach(s => s.querySelector("output").textContent = rules[s.dataset.k]);
+  return rows;
+}
+function usePost(p) {
+  post = p; $("sRules").hidden = false; document.querySelectorAll("#sRules [data-demo]").forEach(d => d.hidden = !p.demo);
+  $("prev").hidden = !p.text; $("pName").textContent = (p.net === "Instagram" ? "@" : "") + p.name; $("pText").textContent = p.text; $("pNum").textContent = [p.shown != null && comms(p.shown), p.likes != null && cnt(p.likes, "лайк", "лайки", "лайків")].filter(Boolean).join(" · ");
+  const rep = p.all.filter(c => c.r).length, rest = p.shown == null ? 0 : p.shown - p.all.length; let t = "", bad = false;
+  if (p.shown > 0 && !p.all.length) { t = `${p.net} показує ${comms(p.shown)}, але не віддав жодного. Можливо, застосунок Meta ще в режимі розробки і його треба опублікувати.`; bad = true }
+  else if (p.shown != null) { t = `Прочитано ${p.all.length} з ${p.shown}` + (rep ? `, з них ${rep} – відповіді.` : ".") + (rest > 0 ? ` Решту ${p.net} не віддав: вони приховані або видалені.` : ""); bad = rest > p.shown * .1 }
+  show("mDiff", t, bad); render(); $("sRules").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+const MEDAL = ["🥇", "🥈", "🥉"], calm = matchMedia("(prefers-reduced-motion: reduce)").matches, wait = ms => new Promise(r => setTimeout(r, ms));
+const page = (e, net) => e.h || (net === "Instagram" ? "https://www.instagram.com/" + encodeURIComponent(e.u) + "/" : "");
+function winCard(e, i, res) {
+  const url = page(e, res.net), who = url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", textContent: "@" + e.u }) : el("b", { textContent: (/\s/.test(e.u) ? "" : "@") + e.u, style: "font-size:22px;overflow-wrap:anywhere" });
+  const c = el("div", { className: "win" + (i ? "" : " first") }, el("header", {}, el("span", { className: "pl", textContent: `${MEDAL[i] || ""} ${i + 1} місце` }), who), el("p", { textContent: e.t }), el("span", { className: "note", textContent: `Коментар №${e.n}` + (e.bonus ? ", шанс за репост" : "") }));
+  if (!res.queue.length) return c;
+  const mark = (k, text) => { const x = el("input", { type: "checkbox", checked: !!e[k], onchange() { e[k] = x.checked; store.set("last", res) } }); return el("label", {}, x, text) };
+  c.append(el("div", { className: "marks" }, mark("f", "Підписка є"), mark("s", "Репост є")));
+  if (res.queue.length > res.places) c.append(el("button", { className: "link", textContent: "Умови не виконано, взяти наступного", onclick() { const [x] = res.queue.splice(i, 1); res.queue.splice(i, 0, ...res.queue.splice(res.places - 1, 1)); res.out.push(x.u); store.set("last", res); results(res) } }));
+  return c;
+}
+function results(res) {
+  cur = res; $("sRes").hidden = false; $("roll").hidden = true; $("after").hidden = false;
+  $("wins").replaceChildren(...res.queue.slice(0, res.places).map((e, i) => winCard(e, i, res)));
+  const sp = res.queue.slice(res.places, res.places + Math.max(0, res.spare - res.out.length)); $("spare").hidden = !sp.length; $("spare").replaceChildren(el("b", { textContent: "Запасні: " }), sp.map((e, i) => `${i + 1}. @${e.u}`).join("  "));
+  $("info").replaceChildren(`${res.date}. ${cnt(res.chances.length, "шанс", "шанси", "шансів")}, ${cnt(res.people, "людина", "людини", "людей")}.` + (res.out.length ? " Замінено: " + res.out.map(u => "@" + u).join(", ") + "." : ""), el("p", { className: "code", textContent: "Зерно " + res.seed }), el("p", { className: "code", textContent: "Відбиток списку " + res.hash }));
+  document.querySelectorAll("#sRes [data-demo]").forEach(d => d.hidden = !res.demo);
+}
+function pick() {                       // спершу список, лише потім зерно
+  const rows = render(), ch = chances(rows), hash = print(ch), seed = newSeed(), q = order(ch, seed).map(e => ({ ...e, f: !!fans, s: names(rules.rep).has(nick(e.u)) }));
+  return { v: 1, net: post.net, name: post.name, link: post.link, demo: post.demo, places: rules.places, spare: rules.spare, seed, hash, people: q.length, out: [], drawn: q.slice(0, rules.places + rules.spare).map(e => nick(e.u)), queue: q, chances: ch.map(e => e.bonus ? [e.n, nick(e.u), 1] : [e.n, nick(e.u)]), rows: rows.map(e => [e.n, e.u, e.t, e.why]), date: new Date().toLocaleString("uk-UA", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) };
+}
+async function drawNow() {
+  const b = $("bDraw");
+  if (!$("sRes").hidden && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Результат уже є. Точно обрати заново?"; setTimeout(() => { delete b.dataset.sure; if (!busy) render() }, 5000); return }
+  delete b.dataset.sure; const res = pick(), pool = res.queue.map(e => e.u); store.set("last", res); busy = true; b.disabled = true;
+  $("sRes").hidden = false; $("after").hidden = true; $("wins").replaceChildren(); $("roll").hidden = false; $("sRes").scrollIntoView({ behavior: "smooth", block: "start" });
+  document.querySelectorAll("#sRes [data-demo]").forEach(d => d.hidden = !res.demo);
+  const slow = res.places > 5 ? 900 : 2600;
+  for (let i = res.places - 1; i >= 0; i--) {
+    const nm = el("span"); $("roll").replaceChildren(el("small", { textContent: `${i + 1} місце` }), nm);
+    if (!calm) for (let ms = 45, t = 0; t < slow; t += ms, ms *= 1.09) { nm.textContent = "@" + pool[Math.floor(Math.random() * pool.length)]; await wait(ms) }   // лише мерехтіння, на вибір не впливає
+    nm.textContent = "@" + res.queue[i].u; sprinkles(i ? 60 : 200); await wait(calm ? 300 : slow / 2);
+    $("wins").prepend(winCard(res.queue[i], i, { queue: [], net: res.net }));
+  }
+  busy = false; results(res); render();
+}
+/* посипка */
+const COL = ["#ab2f55", "#e9a13b", "#56733f", "#5aa0b8", "#f0b7c6"];
+let bits = [], ticking = false;
+function sprinkles(n) {
+  if (calm) return; const cv = $("fx"); cv.width = innerWidth; cv.height = innerHeight;
+  for (let i = 0; i < n; i++) bits.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, v: 2.5 + Math.random() * 3.5, r: Math.random() * 6.3, s: (Math.random() - .5) * .14, c: COL[i % COL.length] });
+  if (!ticking) { ticking = true; requestAnimationFrame(function f() {
+    const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height); bits = bits.filter(b => b.y < cv.height + 20);
+    for (const b of bits) { b.y += b.v; b.r += b.s; stick(g, b.x, b.y, b.r, b.c, 1) }
+    if (bits.length) requestAnimationFrame(f); else ticking = false }) }
+}
+function stick(g, x, y, r, c, k) { g.save(); g.translate(x, y); g.rotate(r); g.strokeStyle = c; g.lineWidth = 5 * k; g.lineCap = "round"; g.beginPath(); g.moveTo(-6 * k, 0); g.lineTo(6 * k, 0); g.stroke(); g.restore() }
+/* картинка 1080×1920 */
+async function picture(res) {
+  await Promise.all(['400 150px "Marck Script"', '700 60px "Golos Text"', '500 40px "Golos Text"'].map(f => document.fonts.load(f, "Переможці @abc 123").catch(() => { })));
+  const cv = el("canvas", { width: 1080, height: 1920 }), g = cv.getContext("2d"), n = res.places, T = '"Golos Text","Segoe UI",sans-serif', S = '"Marck Script","Segoe Script",cursive';
+  g.fillStyle = "#f6ece2"; g.fillRect(0, 0, 1080, 1920);
+  for (let i = 0; i < 150; i++) { const top = i % 2; stick(g, Math.random() * 1080, top ? Math.random() * 230 : 1690 + Math.random() * 230, Math.random() * 6.3, COL[i % 5], 2) }
+  g.textAlign = "center"; g.fillStyle = "#3b261d";
+  const fit = (t, w, size, font) => { do g.font = font.replace("#", size); while (g.measureText(t).width > w && --size > 20); return size };
+  fit(n > 1 ? "Переможці" : "Переможець", 900, 170, "400 #px " + S); g.fillText(n > 1 ? "Переможці" : "Переможець", 540, 420);
+  g.font = "500 44px " + T; g.fillStyle = "#7a5f50"; g.fillText(res.name ? "розіграшу @" + res.name : "розіграшу", 540, 500);
+  const h = Math.min(250, 1060 / n), y0 = 570 + (1060 - h * n) / 2;
+  res.queue.slice(0, n).forEach((e, i) => {
+    const y = y0 + i * h, bh = h - 24; g.fillStyle = "#fffaf4"; g.beginPath(); g.roundRect(90, y, 900, bh, 36); g.fill();
+    if (!i) { g.strokeStyle = "#ab2f55"; g.lineWidth = 6; g.stroke() }
+    g.fillStyle = "#7a5f50"; g.font = `500 ${Math.min(40, bh * .24)}px ` + T; g.fillText(`${i + 1} місце`, 540, y + bh * .34);
+    g.fillStyle = "#ab2f55"; fit("@" + e.u, 820, Math.min(72, bh * .42) | 0, "700 #px " + T); g.fillText("@" + e.u, 540, y + bh * .78);
+  });
+  if (res.demo) { g.fillStyle = "#3b261d"; g.font = "700 60px " + T; g.fillText("ПРИКЛАД", 540, 1685) }
+  return cv;
+}
+
+/* ---------- Файли ---------- */
+const save = (blob, name) => { const a = el("a", { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) };
+function csv(res) {
+  const place = new Map(res.queue.slice(0, res.places).map((e, i) => [nick(e.u), `${i + 1} місце`])), q = s => '"' + String(s).replace(/^[=+\-@]/, " $&").replace(/"/g, '""') + '"';
+  return "\ufeff" + [["№", "Нік", "Коментар", "Стан", "Результат"], ...res.rows.map(([n, u, t, why]) => [n, u, t.replace(/\s+/g, " "), why || "бере участь", place.get(nick(u)) || ""])].map(r => r.map(q).join(";")).join("\r\n");
+}
+const proof = r => JSON.stringify({ v: 1, date: r.date, link: r.link, demo: r.demo, seed: r.seed, hash: r.hash, drawn: r.drawn, replaced: r.out, chances: r.chances });
+function check(j) {
+  if (!j || !Array.isArray(j.chances) || !Array.isArray(j.drawn) || !j.seed) return ["Це не файл доказу.", true];
+  const ch = j.chances.map(([n, u, b]) => ({ n, u, bonus: !!b }));
+  if (print(ch) !== j.hash) return ["Не збігається: список учасників змінено.", true];
+  if (order(ch, j.seed).slice(0, j.drawn.length).map(e => e.u).join() !== j.drawn.join()) return ["Не збігається: переможців змінено.", true];
+  return [`Збігається. ${cnt(ch.length, "шанс", "шанси", "шансів")}. За жеребом: ${j.drawn.map((u, i) => `${i + 1}. @${u}`).join(", ")}.` + (j.replaced && j.replaced.length ? ` Замінено: ${j.replaced.map(u => "@" + u).join(", ")}.` : ""), false];
+}
+function readFans(text) { return new Set([...text.replace(/\\\//g, "/").matchAll(/instagram\.com\/(?:_u\/)?([\w.]+)/gi)].map(m => m[1].toLowerCase())) }
+
+function demoPost() {
+  const rnd = n => Math.floor(Math.random() * n), a = ["olia", "ira", "tania", "nastia", "max", "vika", "sofia", "yulia", "roman", "dasha", "marta", "lesia", "oleg", "katia", "anna"], b = ["k", "ua", "sun", "77", "vn", "m", "love", "00", "home", "cake"], who = () => a[rnd(15)] + "_" + b[rnd(10)] + rnd(9), all = [];
+  while (all.length < 640) { const u = who(), k = 1 + (rnd(3) ? rnd(3) : rnd(9)); for (let i = 0; i < k && all.length < 640; i++) { const r = rnd(12); all.push({ u, t: r === 0 ? "Хочу тортик 😍" : r === 1 ? "@" + who() : `@${who()} @${who()}` + (r === 2 ? " дівчата, беремо участь!" : ""), r: false }) } }
+  return { net: "приклад", name: "", text: "", link: "", all, shown: null, likes: null, demo: true };
+}
+function parseList(text) {
+  return text.split("\n").map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^@?([^:\t]{1,60})(?:\t|:\s+)(.*)$/) || s.match(/^@?(\S+?)[:,;]?(?:\s+(.*))?$/); return { u: m[1].trim(), t: m[2] || "", r: false } });
+}
+
+/* ---------- Кнопки ---------- */
+const keys = () => { $("bOff").hidden = !store.get("key") && !store.get("ykey") };
+document.querySelectorAll(".step").forEach(s => { const k = s.dataset.k, go = d => { rules[k] = Math.max(+s.dataset.min, Math.min(+s.dataset.max, rules[k] + d)); store.set("rules", rules); render() }; s.append(el("button", { textContent: "−", ariaLabel: "Менше", onclick: () => go(-1) }), el("output"), el("button", { textContent: "+", ariaLabel: "Більше", onclick: () => go(1) })) });
+for (const k of ["one", "host", "replies"]) { $(k).checked = rules[k]; $(k).onchange = e => { rules[k] = e.target.checked; store.set("rules", rules); render() } }
+for (const k of ["word", "skip", "rep", "repMode"]) { $(k).value = rules[k]; $(k).oninput = e => { rules[k] = e.target.value; store.set("rules", rules); render() } }
+$("fol").onchange = async e => {
+  const t = await Promise.all([...e.target.files].map(f => f.text())); fans = null; if (t.length) { const s = readFans(t.join("\n")); if (s.size) fans = s }
+  const few = fans && post && post.fans && fans.size < post.fans * .95;
+  show("mFol", !t.length ? "" : !fans ? "У файлі немає підписників. Потрібен followers_1." : `У файлі ${cnt(fans.size, "підписник", "підписники", "підписників")}.` + (few ? ` На сторінці їх ${post.fans}: завантаж архів за весь час, бо інакше когось пропустить.` : ""), !!t.length && (!fans || few)); render();
+};
+$("bLoad").onclick = async () => {
+  const u = $("url").value.trim(), i = igCode(u), y = ytCode(u); $("kIg").hidden = $("kYt").hidden = true; show("mLoad", "");
+  if (!i && !y) { if (/tiktok\.com|facebook\.com|fb\.watch/i.test(u)) { $("dPaste").open = true; return show("mLoad", "TikTok і Facebook за посиланням сайт не читає. Встав коментарі списком нижче.", true) } return show("mLoad", "Це не схоже на посилання на допис. Приклад: instagram.com/p/…", true) }
+  const need = () => { if (i && !store.get("key")) $("kIg").hidden = false; if (y && !store.get("ykey")) $("kYt").hidden = false; return !$("kIg").hidden || !$("kYt").hidden };
+  if (need()) return; $("bLoad").disabled = true;
+  try { const p = i ? await loadIg(i, t => show("mLoad", t)) : await loadYt(y, t => show("mLoad", t)); show("mLoad", ""); usePost(p) } catch (e) { show("mLoad", e instanceof Oops ? e.message : "Щось пішло не так: " + e.message, true); need() }
+  $("bLoad").disabled = false; keys();
+};
+$("bKey").onclick = async () => { const k = $("key").value.trim(); if (!k) return show("mLoad", "Встав ключ.", true); $("bKey").disabled = true; try { await connect(k); $("key").value = ""; $("bLoad").click() } catch (e) { show("mLoad", /не діє/.test(e.message) ? "Цей ключ не підходить. Скопіюй його ще раз повністю." : e.message, true) } $("bKey").disabled = false; keys() };
+$("bYkey").onclick = () => { const k = $("ykey").value.trim(); if (!k) return show("mLoad", "Встав ключ.", true); store.set("ykey", k); $("ykey").value = ""; $("bLoad").click(); keys() };
+$("bOff").onclick = () => { store.set("key", null); store.set("ykey", null); keys(); show("mLoad", "Ключі видалено з цього браузера.") };
+$("bPaste").onclick = () => { const all = parseList($("paste").value); if (!all.length) return show("mLoad", "Список порожній.", true); show("mLoad", ""); usePost({ net: "список", name: (store.get("key") || {}).name || "", text: "", link: "", all, shown: null, likes: null, demo: false }) };
+$("bDemo").onclick = () => { show("mLoad", ""); usePost(demoPost()) };
+$("bDraw").onclick = drawNow;
+$("bImg").onclick = async () => (await picture(cur)).toBlob(b => save(b, "Переможці.png"));
+$("bCsv").onclick = () => save(new Blob([csv(cur)], { type: "text/csv" }), "Учасники.csv");
+$("bProof").onclick = () => save(new Blob([proof(cur)], { type: "application/json" }), "Доказ чесності.json");
+$("chk").onchange = async e => { const f = e.target.files[0]; if (!f) return show("mChk", ""); let j = null; try { j = JSON.parse(await f.text()) } catch { } show("mChk", ...check(j)); $("dHow").hidden = false };
+$("dHow").hidden = false; keys(); { const l = store.get("last"); if (l && l.v === 1) results(l) }
+</script>
+</body>
+</html>
