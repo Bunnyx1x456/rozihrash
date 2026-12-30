@@ -100,11 +100,7 @@ details li{margin-bottom:8px}
   <div id="kVia" class="msg" hidden>
     <div class="tabs" role="group" aria-label="Як читати Instagram"><button id="vAp">Через Apify</button><button id="vIg">Ключ Instagram</button></div>
     <div id="kAp">
-      <span class="note">Акаунт сторінки чіпати не треба, підходить будь-який відкритий допис. Безкоштовно близько 1900 коментарів на місяць. Правила Instagram автоматичний збір не дозволяють, робить його сервіс Apify.</span>
-      <label for="apN">Скільки коментарів показує Instagram</label>
-      <input id="apN" type="text" inputmode="numeric" autocomplete="off" placeholder="780">
-      <label for="apHost">Нік сторінки, щоб не враховувати її саму</label>
-      <input id="apHost" type="text" autocapitalize="none" autocomplete="off" spellcheck="false">
+      <span class="note">Акаунт сторінки чіпати не треба, підходить будь-який відкритий допис. Безкоштовних 5 $ на місяць вистачає десь на 20 000 коментарів. Правила Instagram автоматичний збір не дозволяють, робить його сервіс Apify через чужі скрапери. Вони отримують лише посилання на допис.</span>
       <div id="apKeyBox">
         <label for="akey">Ключ Apify (потрібен один раз)</label>
         <input id="akey" type="password" autocomplete="off" spellcheck="false">
@@ -165,6 +161,8 @@ details li{margin-bottom:8px}
   <h2>2. Умови <span class="demo" data-demo hidden>ПРИКЛАД</span></h2>
   <div class="nums"><div><b id="nAll">0</b><span>коментарів</span></div><div><b id="nOk">0</b><span>шансів</span></div><div><b id="nPpl">0</b><span>людей</span></div></div>
   <p class="msg" id="mDiff" hidden></p>
+  <button class="full alt" id="bMore" hidden></button>
+  <p class="msg" id="mMore" role="status" hidden></p>
   <div style="height:14px"></div>
   <div class="set"><span>Переможців</span><div class="step" data-k="places" data-min="1" data-max="20"></div></div>
   <div class="set"><span>Запасних<small>обираються одразу, по черзі</small></span><div class="step" data-k="spare" data-min="0" data-max="20"></div></div>
@@ -237,30 +235,43 @@ const link = (path, params, key) => IG + path + "?" + new URLSearchParams({ ...p
 const igCode = u => (u.match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]+)/i) || [])[1];
 const ytCode = u => (u.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|live\/|embed\/|watch\?(?:[^#\s]*&)?v=))([\w-]{11})/i) || [])[1];
 
-/* Apify: сервіс читає відкритий допис, ми забираємо готовий список */
-const AP = "https://api.apify.com/v2/", AP_PRICE = .0026, AP_FREE = 1900;
-const apErr = e => /token|unauthor/i.test(e.type || "") ? (store.set("akey", null), "Ключ Apify не діє. Скопіюй його ще раз повністю.")
-  : /usage|limit|credit|payment|billing/i.test((e.type || "") + (e.message || "")) ? "Ліміт Apify вичерпано. Він поновлюється щомісяця." : "Apify відповів помилкою: " + e.message;
+/* Apify: сервіс читає відкритий допис, ми забираємо готовий список.
+   Скрапер apify/instagram-comment-scraper безкоштовним акаунтам віддає лише перші 15, тому беремо ті, що гортають до кінця. */
+const AP = "https://api.apify.com/v2/", AP_MAX = 2;      // більше 2 $ за раз не витратить
+const AP_ACT = [
+  { id: "laptime~instagram-comments-scraper", more: { resultsLimit: 0, includePostDetails: true, telemetry: false } },
+  { id: "instagram-data-api~instagram-comments-scraper", more: { resultsLimit: 100000 } },
+];
+const apErr = e => { const s = (e.type || "") + " " + (e.message || "");
+  return /token|unauthor/i.test(e.type || "") ? (store.set("akey", null), "Ключ Apify не діє. Скопіюй його ще раз повністю.")
+    : /memory|concurrent/i.test(s) ? "Apify ще зайнятий попереднім читанням. Спробуй за хвилину."
+    : /usage|limit|credit|payment|billing/i.test(s) ? "Ліміт Apify вичерпано. Він поновлюється щомісяця." : "Apify відповів помилкою: " + e.message };
 const ap = (path, opt = {}) => ask(AP + path, apErr, { ...opt, headers: { Authorization: "Bearer " + store.get("akey"), ...(opt.body && { "Content-Type": "application/json" }) } });
-async function loadAp(c, n, host, tell, old, pause = 3000) {
-  let r = old, st = "";
-  if (!r) {
-    tell("Запускаю Apify…");
-    const d = (await ap("acts/apify~instagram-comment-scraper/runs", { method: "POST", body: JSON.stringify({ directUrls: ["https://www.instagram.com/p/" + c + "/"], resultsLimit: n ? Math.ceil(n * 1.05) + 10 : AP_FREE }) })).data;
-    r = { code: c, id: d.id, ds: d.defaultDatasetId, date: Date.now() }; store.set("run", r);    // щоб після оновлення сторінки не читати вдруге
+async function loadAp(c, tell, old, more, pause = 3000) {   // old – уже прочитане, more – дочитати другим скрапером
+  const url = "https://www.instagram.com/p/" + c + "/", s = old ? { ...old, runs: [...old.runs] } : { code: c, date: Date.now(), runs: [] };
+  if (!old || more) {
+    tell("Запускаю Apify…"); const a = AP_ACT[s.runs.length % AP_ACT.length];
+    const d = (await ap(`acts/${a.id}/runs?maxTotalChargeUsd=${AP_MAX}`, { method: "POST", body: JSON.stringify({ directUrls: [url], ...a.more }) })).data;
+    s.runs.push({ id: d.id, ds: d.defaultDatasetId }); store.set("run2", s);    // щоб після оновлення сторінки не читати вдруге
   }
-  for (const t0 = Date.now(); ;) {
-    st = (await ap("actor-runs/" + r.id)).data.status; if (["SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"].includes(st)) break;
-    if (Date.now() - t0 > 9e5) throw new Oops("Apify ще читає. Зачекай кілька хвилин і натисни «Взяти вже прочитане».");
-    const k = (await ap("datasets/" + r.ds)).data.itemCount || 0; tell(k ? "Apify прочитав " + comms(k) + "…" : "Apify читає коментарі, це може зайняти кілька хвилин…"); await wait(pause);
+  const got = new Map(), p = { net: "Instagram", via: "Apify", name: "", text: "", link: url, shown: null, likes: null, part: false, checked: s.runs.length > 1, added: 0, saved: s, demo: false }; let bad = null;
+  for (const [n, r] of s.runs.entries()) {
+    let st = ""; for (const t0 = Date.now(); ;) {
+      st = (await ap("actor-runs/" + r.id)).data.status; if (["SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"].includes(st)) break;
+      if (Date.now() - t0 > 9e5) throw new Oops("Apify ще читає. Зачекай кілька хвилин і натисни «Взяти вже прочитане».");
+      const k = (await ap("datasets/" + r.ds)).data.itemCount || 0; tell(k ? "Apify прочитав " + comms(k) + "…" : "Apify гортає коментарі, це може зайняти хвилину-дві…"); await wait(pause);
+    }
+    const items = []; for (let k = 1000; k === 1000;) { const a = await ap(`datasets/${r.ds}/items?format=json&clean=true&limit=1000&offset=${items.length}`); k = a.length; items.push(...a) }
+    const had = got.size; let own = 0;
+    for (const x of items) {
+      p.name ||= x.postOwnerUsername || ""; p.text ||= x.postCaption || ""; p.shown = Math.max(p.shown || 0, x.postCommentsCount || 0, x.commentsCount || 0) || null; if (x.error) bad = x;
+      const id = ((x.commentUrl || "").match(/\/c\/(\d+)/) || [])[1] || x.id; if (!id || x.error || !(x.ownerUsername || x.text)) continue;
+      own++; if (!got.has(id)) got.set(id, { u: x.ownerUsername || (x.owner && x.owner.username) || "", t: x.text || "", r: !!x.isReply, d: x.timestamp || x.createdAt || "" });
+    }
+    if (n) p.added += got.size - had; if (st !== "SUCCEEDED" || !own) p.part = true;
   }
-  const items = []; for (let k = 1000; k === 1000;) { const a = await ap(`datasets/${r.ds}/items?format=json&clean=true&limit=1000&offset=${items.length}`); k = a.length; items.push(...a) }
-  const got = new Map(); let sub = 0; const user = x => x.ownerUsername || (x.owner && x.owner.username) || "";
-  const put = (x, rep) => got.has(x.id) || got.set(x.id, { u: user(x), t: x.text || "", r: rep, d: x.timestamp || "" });
-  for (const x of items) if (x.id && !x.error && !got.has(x.id)) { put(x, false); (x.replies || []).forEach(y => put(y, true)); sub += Math.max(0, (x.repliesCount || 0) - (x.replies || []).length) }
-  if (!got.size) { store.set("run", null); const bad = items.find(x => x.error); throw new Oops("Apify не дістав жодного коментаря. Перевір посилання й чи відкрита сторінка." + (bad ? " Причина: " + (bad.errorDescription || bad.error) : "")) }
-  store.set("run", { ...r, n: got.size, shown: n || r.shown || null, host });
-  return { net: "Instagram", via: "Apify", name: host, text: "", link: "https://www.instagram.com/p/" + c + "/", all: [...got.values()].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0), shown: n || r.shown || null, likes: null, unread: sub, part: st !== "SUCCEEDED", demo: false };
+  if (!got.size) { store.set("run2", null); throw new Oops("Apify не дістав жодного коментаря. Перевір посилання й чи відкрита сторінка." + (bad ? " Причина: " + (bad.message || bad.errorDescription || bad.error) : "")) }
+  p.all = [...got.values()].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0); return p;
 }
 
 async function connect(key) { const me = await ig(link("me", { fields: "user_id,username" }, key)); store.set("key", { key, name: me.username, date: Date.now() }) }
@@ -358,11 +369,13 @@ function render() {
 }
 function usePost(p) {
   post = p; $("sRules").hidden = false; document.querySelectorAll("#sRules [data-demo]").forEach(d => d.hidden = !p.demo);
-  $("prev").hidden = !p.text && !(p.via && p.name); $("replies").disabled = !!p.via; $("pName").textContent = (p.net === "Instagram" ? "@" : "") + p.name; $("pText").textContent = p.text; $("pNum").textContent = [p.shown != null && comms(p.shown), p.likes != null && cnt(p.likes, "лайк", "лайки", "лайків")].filter(Boolean).join(" · ");
-  const un = p.unread || 0, rep = p.all.filter(c => c.r).length, rest = p.shown == null ? 0 : p.shown - p.all.length - un; let t = "", bad = false;
+  $("prev").hidden = !p.text && !(p.via && p.name); show("mMore", ""); const short = p.via && (p.part || p.shown == null || p.shown > p.all.length); $("bMore").hidden = !short || p.checked;
+  if (short) $("bMore").textContent = `Звірити другим скрапером (близько ${(.003 + p.all.length * .00047).toFixed(2).replace(".", ",")} $ з безкоштовних 5)`; $("replies").disabled = !!p.via; $("pName").textContent = (p.net === "Instagram" ? "@" : "") + p.name; $("pText").textContent = p.text; $("pNum").textContent = [p.shown != null && comms(p.shown), p.likes != null && cnt(p.likes, "лайк", "лайки", "лайків")].filter(Boolean).join(" · ");
+  const rep = p.all.filter(c => c.r).length, rest = p.shown == null ? 0 : p.shown - p.all.length; let t = "", bad = false;
   if (p.shown > 0 && !p.all.length) { t = `${p.net} показує ${comms(p.shown)}, але не віддав жодного. Можливо, застосунок Meta ще в режимі розробки і його треба опублікувати.`; bad = true }
-  else if (p.shown != null) { t = `Прочитано ${p.all.length} з ${p.shown}` + (rep ? `, з них ${rep} – відповіді.` : ".") + (un ? ` Ще ${un} – відповіді, участі вони не беруть.` : "") + (rest > 0 ? ` Бракує ${rest}: вони приховані, видалені або їх не віддали.` : ""); bad = rest > p.shown * .05 }
+  else if (p.shown != null) { t = `Прочитано ${p.all.length} з ${p.shown}` + (rep ? `, з них ${rep} – відповіді.` : ".") + (rest <= 0 ? "" : p.via && rest <= p.shown * .4 ? ` Решта ${rest} – відповіді під коментарями, приховані або видалені: без входу Instagram їх не показує.` : p.via ? ` Бракує ${rest}, це забагато.` : ` Бракує ${rest}: вони приховані, видалені або їх не віддали.`); bad = rest > p.shown * (p.via ? .4 : .05) }
   else if (p.via) t = `Прочитано ${p.all.length}. Звір це число з Instagram, перш ніж обирати.`;
+  if (p.via) t += p.checked ? (p.added ? ` Другий скрапер додав ще ${p.added}.` : " Другий скрапер нового не знайшов.") : bad ? " Звір другим скрапером." : "";
   if (p.part) { t = "Apify зупинився раніше, список може бути неповним. " + t; bad = true }
   show("mDiff", t, bad); render(); $("sRules").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -391,7 +404,7 @@ function pick() {                       // спершу список, лише �
 async function drawNow() {
   const b = $("bDraw");
   if (!$("sRes").hidden && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Результат уже є. Точно обрати заново?"; setTimeout(() => { delete b.dataset.sure; if (!busy) render() }, 5000); return }
-  delete b.dataset.sure; const res = pick(), pool = res.queue.map(e => e.u); store.set("last", res); busy = true; b.disabled = true;
+  delete b.dataset.sure; const res = pick(), pool = res.queue.map(e => e.u); store.set("last", res); $("bMore").hidden = true; busy = true; b.disabled = true;
   $("sRes").hidden = false; $("after").hidden = true; $("wins").replaceChildren(); $("roll").hidden = false; $("sRes").scrollIntoView({ behavior: "smooth", block: "start" });
   document.querySelectorAll("#sRes [data-demo]").forEach(d => d.hidden = !res.demo);
   const slow = res.places > 5 ? 900 : 2600;
@@ -472,22 +485,26 @@ async function go(load) {
   catch (e) { show("mLoad", e instanceof Oops ? e.message : "Щось пішло не так: " + e.message, true); const u = $("url").value; if (igCode(u) && !$("kVia").hidden || igCode(u) && !store.get("key")) card(); if (ytCode(u) && !store.get("ykey")) $("kYt").hidden = false }
   lock(false); keys();
 }
-const count = () => +$("apN").value.replace(/\D/g, "") || 0;
-const price = () => { const n = count(); $("bAp").textContent = "Прочитати коментарі" + (n ? ` (близько ${(n * AP_PRICE).toFixed(2).replace(".", ",")} $ з безкоштовних 5)` : "") };
 function card(way) {                     // вибір способу для Instagram
-  if (way) store.set("via", way); const ig = store.get("via", "ap") === "ig", c = igCode($("url").value), r = store.get("run");
+  if (way) store.set("via", way); const ig = store.get("via", "ap") === "ig", c = igCode($("url").value), r = store.get("run2");
   $("kVia").hidden = false; $("kAp").hidden = ig; $("kIg").hidden = !ig; $("vAp").setAttribute("aria-pressed", !ig); $("vIg").setAttribute("aria-pressed", ig);
-  const own = ($("url").value.match(/instagram\.com\/([\w.]+)\/(?:p|reels?|tv)\//i) || [])[1]; if (own) $("apHost").value = own; else if (!$("apHost").value) $("apHost").value = store.get("host", "");
-  const same = r && r.code === c && store.get("akey"); $("bApOld").hidden = !same; if (same) { $("bApOld").textContent = `Взяти вже прочитане (${new Date(r.date).toLocaleString("uk-UA", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })})`; if (!$("apN").value && r.shown) $("apN").value = r.shown }
-  price(); keys();
+  const same = r && r.code === c && store.get("akey"); $("bApOld").hidden = !same; if (same) { $("bApOld").textContent = `Взяти вже прочитане (${new Date(r.date).toLocaleString("uk-UA", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })})` }
+  keys();
 }
 function readAp(old) {
-  const c = igCode($("url").value.trim()), k = $("akey").value.trim(), host = nick($("apHost").value); if (!c) return show("mLoad", "Встав посилання на допис.", true);
+  const c = igCode($("url").value.trim()), k = $("akey").value.trim(); if (!c) return show("mLoad", "Встав посилання на допис.", true);
   if (!store.get("akey")) { if (!k) return show("mLoad", "Встав ключ Apify.", true); store.set("akey", k); $("akey").value = "" }
-  store.set("host", host); return go(t => loadAp(c, count(), host, t, old));
+  return go(t => loadAp(c, t, old));
 }
-$("vAp").onclick = () => card("ap"); $("vIg").onclick = () => card("ig"); $("bVia").onclick = () => igCode($("url").value) ? card() : show("mLoad", "Спершу встав посилання на допис.", true); $("apN").oninput = price;
-$("bAp").onclick = () => readAp(null); $("bApOld").onclick = () => readAp(store.get("run"));
+$("vAp").onclick = () => card("ap"); $("vIg").onclick = () => card("ig"); $("bVia").onclick = () => igCode($("url").value) ? card() : show("mLoad", "Спершу встав посилання на допис.", true);
+$("bAp").onclick = () => readAp(null); $("bApOld").onclick = () => readAp(store.get("run2"));
+$("bMore").onclick = async () => {
+  const p = post; if (!p || !p.saved || busy) return; if (!store.get("akey")) return show("mMore", "Ключ Apify забуто. Встав його ще раз угорі.", true);
+  $("bMore").disabled = $("bDraw").disabled = true; lock(true);
+  const s = store.get("run2"), begun = s && s.code === p.saved.code && s.runs.length > p.saved.runs.length;   // уже запущене вдруге не оплачуємо
+  try { const q = await loadAp(p.saved.code, t => show("mMore", t), begun ? s : p.saved, !begun); if (post === p) usePost(q) } catch (e) { show("mMore", e instanceof Oops ? e.message : "Щось пішло не так: " + e.message, true) }
+  $("bMore").disabled = false; lock(false); render(); keys();
+};
 document.querySelectorAll(".step").forEach(s => { const k = s.dataset.k, go = d => { rules[k] = Math.max(+s.dataset.min, Math.min(+s.dataset.max, rules[k] + d)); store.set("rules", rules); render() }; s.append(el("button", { textContent: "−", ariaLabel: "Менше", onclick: () => go(-1) }), el("output"), el("button", { textContent: "+", ariaLabel: "Більше", onclick: () => go(1) })) });
 for (const k of ["one", "host", "replies"]) { $(k).checked = rules[k]; $(k).onchange = e => { rules[k] = e.target.checked; store.set("rules", rules); render() } }
 for (const k of ["word", "skip", "rep", "repMode"]) { $(k).value = rules[k]; $(k).oninput = e => { rules[k] = e.target.value; store.set("rules", rules); render() } }
@@ -508,7 +525,7 @@ $("bKey").onclick = async () => {
   return go(t => loadIg(c, t));
 };
 $("bYkey").onclick = () => { const k = $("ykey").value.trim(); if (!k) return show("mLoad", "Встав ключ.", true); store.set("ykey", k); $("ykey").value = ""; $("bLoad").click(); keys() };
-$("bOff").onclick = () => { for (const k of ["key", "ykey", "akey", "run"]) store.set(k, null); keys(); if (!$("kVia").hidden) card(); show("mLoad", "Ключі видалено з цього браузера.") };
+$("bOff").onclick = () => { for (const k of ["key", "ykey", "akey", "run", "run2"]) store.set(k, null); keys(); if (!$("kVia").hidden) card(); show("mLoad", "Ключі видалено з цього браузера.") };
 $("bPaste").onclick = () => { const all = parseList($("paste").value); if (!all.length) return show("mLoad", "Список порожній.", true); show("mLoad", ""); usePost({ net: "список", name: (store.get("key") || {}).name || "", text: "", link: "", all, shown: null, likes: null, demo: false }) };
 $("bDemo").onclick = () => { show("mLoad", ""); usePost(demoPost()) };
 $("bDraw").onclick = drawNow;
